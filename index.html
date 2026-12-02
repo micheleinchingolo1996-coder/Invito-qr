@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Festa Cappelli Strani</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=VT323&display=swap">
+<style>
+/* VOICE: nostalgico e giocoso, come accendere il vecchio PC di casa.
+   IDEA: il desktop di un sistema operativo anni '90, "Cappelli OS", con finestre sparse che contengono la festa.
+   PICTURE: le finestre stesse, sovrapposte e trascinabili, con icone pixel, calendario, orologio e un cappello in pixel art.
+   COLOUR and TYPE: desktop azzurro polvere, finestre grigio chiaro con rilievi, barre blu notte e rosa; Pixelify Sans, VT323, Verdana.
+   LAYOUT: formato cellulare; finestre che galleggiano a sfalsate, barra del menu in alto e barra di Start in basso. */
+:root{color-scheme:light;--desk:#86a7d8;--win:#efe9e1;--ink:#1d1d2b;--navy:#10307a;--navy2:#3d68c4;--pink:#e98fae;--pink2:#f4b8cb;--hi:#fff;--lo:#6b6b78;--sel:#e2557f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#5f7fb4;color:var(--ink);font:14px/1.45 Verdana,Tahoma,sans-serif;overflow-x:clip}
+.phone{max-width:430px;margin:0 auto;position:relative;background:var(--desk);
+  background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 1px,transparent 1px 3px),radial-gradient(rgba(0,0,0,.06) 1px,transparent 1px);background-size:auto,4px 4px;min-height:100vh;overflow:hidden}
+@media(min-width:520px){body{padding:28px 0}.phone{border:10px solid #1d1d2b;border-radius:44px;min-height:0;box-shadow:0 20px 50px rgba(0,0,0,.35)}}
+:focus-visible{outline:2px dotted var(--ink);outline-offset:2px}
+.px{font-family:"Pixelify Sans",monospace}
+.vt{font-family:"VT323",monospace}
+.ph{border-bottom:2px dashed var(--sel);background:#fde6ee}
+
+/* barra menu in alto */
+.top{display:flex;justify-content:space-between;align-items:center;background:var(--win);border-bottom:2px solid var(--lo);padding:6px 12px;font-family:"Pixelify Sans",monospace;font-size:15px;position:sticky;top:0;z-index:999}
+.top .menu{display:flex;gap:12px;font-size:13px;border-top:1px solid #fff;padding:0}
+.top span b{color:var(--sel)}
+
+/* finestre */
+.desk{padding:14px 10px 20px;position:relative}
+.w{background:var(--win);border:2px solid;border-color:var(--hi) #3c3c48 #3c3c48 var(--hi);box-shadow:1px 1px 0 #000,4px 5px 0 rgba(20,30,70,.28);position:relative;touch-action:auto}
+.w.min{display:none}
+.tb{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:3px 3px 3px 7px;background:linear-gradient(90deg,var(--navy),var(--navy2));color:#fff;font-family:"Pixelify Sans",monospace;font-size:14px;cursor:grab;touch-action:none;user-select:none}
+.tb.p{background:linear-gradient(90deg,#d76f94,var(--pink2))}
+.tb span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ctl{display:flex;gap:2px;flex:none}
+.ctl button,.bv{background:var(--win);border:2px solid;border-color:var(--hi) #3c3c48 #3c3c48 var(--hi);font:700 11px Verdana,sans-serif;color:var(--ink);width:22px;height:20px;padding:0;cursor:pointer;line-height:1}
+.bd{padding:12px}
+.sunk{background:#fff;border:2px solid;border-color:#3c3c48 var(--hi) var(--hi) #3c3c48}
+.mb{display:flex;gap:12px;font-size:12.5px;padding:3px 8px;border-bottom:1px solid #c9c2b8}
+.mb u{text-decoration:underline}
+.status{display:flex;justify-content:space-between;gap:6px;border-top:1px solid #c9c2b8;padding:3px 6px;font-size:12px;color:#444}
+.row{display:flex;gap:10px;align-items:flex-start;margin-top:-6px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:6px 16px;background:var(--win);border:2px solid;border-color:var(--hi) #3c3c48 #3c3c48 var(--hi);box-shadow:1px 1px 0 #000;font:14px Verdana,sans-serif;color:var(--ink);cursor:pointer;text-decoration:none}
+.btn:active{border-color:#3c3c48 var(--hi) var(--hi) #3c3c48}
+.btn.go{font-weight:700}
+.btn[aria-disabled=true]{color:#8a8a96;pointer-events:none}
+.flash{animation:fl .9s steps(2) 2}
+@keyframes fl{50%{filter:invert(1)}}
+
+/* icone desktop */
+.icons{display:grid;gap:14px;align-content:start;padding-top:4px}
+.ico{display:grid;justify-items:center;gap:3px;color:#fff;text-decoration:none;font-size:11.5px;text-shadow:1px 1px 0 #1d2a55;text-align:center;width:62px;background:none;border:0;cursor:pointer;font-family:Verdana,sans-serif;padding:0}
+.ico svg{width:38px;height:38px;shape-rendering:crispEdges}
+
+/* benvenuto */
+.welcome{text-align:center;position:relative;overflow:hidden}
+.welcome>*{position:relative;z-index:1}
+.welcome>.conf{position:absolute;inset:0;z-index:0;pointer-events:none}
+.conf i{position:absolute;display:block;width:var(--s);height:var(--s);background:var(--c);box-shadow:var(--x);animation:drop var(--d) steps(14) var(--w) infinite}
+@keyframes drop{from{transform:translateY(-14px)}to{transform:translateY(14px)}}
+@media(prefers-reduced-motion:reduce){.conf i{animation:none}}
+.welcome .invito{margin:0 0 10px;font-family:"VT323",monospace;font-size:clamp(26px,7.4vw,30px);line-height:1}
+.welcome .atema{display:block;font-family:"VT323",monospace;font-weight:400;font-size:clamp(24px,7vw,28px);letter-spacing:.04em;margin-bottom:2px}
+.welcome h1{font-family:"Pixelify Sans",monospace;font-weight:700;font-size:clamp(34px,10vw,44px);line-height:1;margin:6px 0 4px;letter-spacing:.04em}
+.welcome .sub{font-family:"VT323",monospace;font-size:21px;letter-spacing:.06em}
+.dotsrow{color:var(--sel);letter-spacing:.3em;font-size:12px}
+.hat{width:96px;height:auto;image-rendering:pixelated;display:block;margin:2px auto 0;filter:drop-shadow(2px 0 0 #1d1d2b) drop-shadow(-2px 0 0 #1d1d2b) drop-shadow(0 2px 0 #1d1d2b) drop-shadow(0 -2px 0 #1d1d2b)}
+
+/* system status */
+.term{font-family:"VT323",monospace;font-size:19px;line-height:1.15;margin:0 0 8px}
+.bar{height:20px;padding:2px;display:flex;gap:2px}
+.bar i{flex:1;background:var(--pink)}
+.barwrap{display:flex;align-items:center;gap:8px;font-family:"VT323",monospace;font-size:18px}
+
+/* explorer */
+.addr{display:flex;align-items:center;gap:6px;padding:5px 8px;font-size:12px;border-bottom:1px solid #c9c2b8}
+.addr div{flex:1;padding:3px 6px;font-family:"VT323",monospace;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.files{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 6px;padding:14px 6px;margin:8px}
+.file{display:grid;justify-items:center;gap:4px;text-align:center;background:none;border:0;cursor:pointer;font:11.5px/1.25 Verdana,sans-serif;color:var(--ink);padding:4px 2px}
+.file svg{width:52px;height:52px;shape-rendering:crispEdges}
+.file b{font-family:"Pixelify Sans",monospace;font-weight:500;font-size:13px}
+.file small{color:#555}
+.file em{font-style:normal;color:var(--sel);font-weight:700}
+.file:hover b,.file:focus-visible b{background:var(--navy);color:#fff}
+
+/* calendario e orologio */
+.cal table{border-collapse:collapse;width:100%;font-size:13px;text-align:center}
+.cal th{font-weight:700;padding:3px 0}
+.cal td{border:1px solid #c9c2b8;height:30px;background:#fff}
+.cal td.on{background:var(--pink);color:#fff;font-weight:700;position:relative}
+.cal td.on::after{content:"♥";position:absolute;top:-2px;right:2px;font-size:10px}
+.cal .mt{font-family:"Pixelify Sans",monospace;font-size:16px;margin:0 0 6px}
+.cd{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:6px;text-align:center}
+.cd div{background:#1d1d2b;color:#9ff0b0;border:2px solid;border-color:#3c3c48 #fff #fff #3c3c48;padding:2px 0 0}
+.cd b{display:block;font-family:"VT323",monospace;font-weight:400;font-size:clamp(30px,9vw,38px);line-height:1}
+.cd small{display:block;font-size:10px;letter-spacing:.08em;color:#cfd8ef;padding-bottom:2px}
+.cdt{font-family:"VT323",monospace;font-size:19px;margin-top:0;letter-spacing:.08em}
+
+/* note e info */
+.note{font-family:"VT323",monospace;font-size:20px;line-height:1.15;padding:10px 12px;min-height:110px}
+.kv{display:grid;gap:8px}
+.kv div{display:grid;grid-template-columns:70px minmax(0,1fr);gap:8px}
+.kv b{font-family:"Pixelify Sans",monospace;font-weight:500;color:var(--navy)}
+
+/* mappa */
+.map{margin-bottom:10px;position:relative}
+.map>svg>*:not(.party){opacity:.32}
+.mapov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(8px + 5.2%) 8px;text-align:center;pointer-events:none}
+.mapov>*{pointer-events:auto}
+.mapov .bot{display:grid;justify-items:center;gap:4px}
+#maplink{background:linear-gradient(90deg,var(--navy),var(--navy2));color:#fff;border-color:#6f8fe0 #0a1c4a #0a1c4a #6f8fe0}
+#maplink[aria-disabled=true]{color:#fff;opacity:1}
+.mapov p{margin:0;font-family:"Pixelify Sans",monospace;font-size:clamp(16px,4.6vw,19px);line-height:1.2;max-width:24ch;background:rgba(255,255,255,.85);padding:4px 8px}
+.mapov small{font-size:11.5px;color:#444;background:#fff;padding:1px 5px}
+.map svg{display:block;width:100%;height:auto;shape-rendering:crispEdges}
+.plist{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:6px}
+.plist li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;align-items:center;font-size:14px;font-family:"Pixelify Sans",monospace}
+.plist svg{width:22px;height:22px;shape-rendering:crispEdges;display:block}
+.plist .pin{width:34px;height:26px;background:var(--navy);color:#fff;display:grid;place-items:center;font-family:"Pixelify Sans",monospace}
+
+/* playlist */
+.pl{font-family:"VT323",monospace;font-size:19px;line-height:1.15;padding:6px 10px;margin:0;list-style:none}
+.pl li.on{background:var(--navy);color:#fff}
+.pctl{display:flex;justify-content:center;gap:4px;padding:6px}
+.pctl .bv{width:32px;height:24px}
+
+/* dialoghi */
+.dlg{display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;align-items:start}
+.heart{width:36px;height:32px;shape-rendering:crispEdges}
+.dlg .ok{grid-column:1/-1;justify-self:center}
+
+/* tema */
+.ideas{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.idea{font-size:12.5px;padding:3px 8px;background:#fff;border:1px solid #9a94a8}
+.rules{margin:0;padding-left:18px;font-size:13.5px}
+
+/* modulo */
+form{display:grid;gap:14px}
+label,.lab{display:block;font-weight:700;margin-bottom:5px;font-size:13px}
+input[type=text],input[type=number],textarea{width:100%;font:16px Verdana,sans-serif;padding:8px 9px;background:#fff;color:var(--ink);border:2px solid;border-color:#3c3c48 var(--hi) var(--hi) #3c3c48;border-radius:0;min-height:42px}
+textarea{min-height:72px;resize:vertical}
+fieldset{border:2px groove #d8d2ca;margin:0;padding:8px 10px 10px}
+legend{font-weight:700;font-size:13px;padding:0 4px}
+.opts{display:flex;flex-wrap:wrap;gap:6px 14px}
+.opts label{font-weight:400;display:flex;align-items:center;gap:6px;margin:0;min-height:32px;font-size:14px}
+input[type=radio],input[type=checkbox]{accent-color:var(--navy);width:18px;height:18px;margin:0}
+.qty{display:flex;gap:6px;align-items:center}
+.qty input{width:76px;text-align:center}
+.qty .btn{min-width:44px;padding:0;font-weight:700;font-size:18px}
+.err{margin:0;font-weight:700;color:#b0103a}
+.done{display:none;padding:10px}
+.done.on{display:block}
+.done p{margin:0 0 8px;font-size:13.5px}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.owner{display:none}.owner.on{display:block}
+.resp{display:grid;gap:6px;max-height:260px;overflow:auto;padding:6px;font-size:13px}
+.resp div{border-bottom:1px dotted #9a94a8;padding-bottom:4px}
+.counts{font-family:"VT323",monospace;font-size:19px;margin:0 0 6px}
+
+/* barra start */
+.task{position:sticky;bottom:0;z-index:999;display:flex;align-items:center;gap:6px;background:var(--win);border-top:2px solid #fff;padding:4px 6px}
+.start{display:flex;align-items:center;gap:5px;font-weight:700;min-height:32px;padding:2px 8px}
+.start svg{width:16px;height:16px;shape-rendering:crispEdges}
+.tasks{flex:1;display:flex;gap:4px;overflow-x:auto}
+.tasks .btn{min-height:30px;padding:2px 8px;font-size:12px;white-space:nowrap}
+.tray{padding:3px 8px;font-size:12.5px;white-space:nowrap}
+.ticker{background:var(--pink);color:#fff;font-family:"VT323",monospace;font-size:18px;letter-spacing:.12em;white-space:nowrap;overflow:hidden;padding:2px 0}
+.ticker span{display:inline-block;padding-left:100%;animation:tk 22s linear infinite}
+@keyframes tk{to{transform:translateX(-100%)}}
+@media(prefers-reduced-motion:reduce){.ticker span{animation:none;padding-left:10px}.flash{animation:none}}
+</style>
+</head>
+<body>
+<div class="phone">
+
+<div class="top"><span><b>♥</b> TRENTESIMO OS</span><span class="menu"><span>File</span><span>Festa</span><span>Aiuto</span></span><span id="clk">--:--</span></div>
+
+<main class="desk" id="desk">
+
+  <!-- icone + benvenuto + stato -->
+  <div class="row" style="margin-top:0">
+    <div class="icons">
+      <button class="ico" data-go="w-info"><svg viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="9" fill="#1d1d2b"/><rect x="3" y="3" width="10" height="7" fill="#3d68c4"/><rect x="4" y="4" width="3" height="1" fill="#fff"/><rect x="5" y="11" width="6" height="2" fill="#bdb6ad"/><rect x="3" y="13" width="10" height="2" fill="#efe9e1"/></svg>Il mio PC</button>
+      <button class="ico" data-go="w-files"><svg viewBox="0 0 16 16"><rect x="1" y="3" width="6" height="2" fill="#e9c27a"/><rect x="1" y="4" width="14" height="10" fill="#f6d48e"/><rect x="1" y="13" width="14" height="1" fill="#c9a05a"/><rect x="7" y="7" width="2" height="1" fill="#e2557f"/><rect x="6" y="8" width="4" height="1" fill="#e2557f"/><rect x="7" y="9" width="2" height="1" fill="#e2557f"/></svg>FESTA</button>
+      <button class="ico" data-go="w-map"><svg viewBox="0 0 16 16"><rect x="4" y="1" width="8" height="2" fill="#2e8b57"/><rect x="2" y="3" width="12" height="10" fill="#3d68c4"/><rect x="4" y="4" width="4" height="3" fill="#2e8b57"/><rect x="9" y="7" width="4" height="4" fill="#2e8b57"/><rect x="4" y="13" width="8" height="2" fill="#3d68c4"/></svg>Mappa</button>
+      <button class="ico" data-go="w-rsvp"><svg viewBox="0 0 16 16"><rect x="1" y="4" width="14" height="10" fill="#fff"/><rect x="1" y="4" width="14" height="1" fill="#1d1d2b"/><rect x="2" y="5" width="2" height="1" fill="#1d1d2b"/><rect x="4" y="6" width="2" height="1" fill="#1d1d2b"/><rect x="6" y="7" width="4" height="1" fill="#1d1d2b"/><rect x="10" y="6" width="2" height="1" fill="#1d1d2b"/><rect x="12" y="5" width="2" height="1" fill="#1d1d2b"/><rect x="11" y="1" width="5" height="5" fill="#e2557f"/><rect x="13" y="2" width="1" height="3" fill="#fff"/></svg>Conferma</button>
+      <button class="ico" data-go="w-gift"><svg viewBox="0 0 16 16"><rect x="4" y="2" width="8" height="2" fill="#6b6b78"/><rect x="3" y="4" width="10" height="1" fill="#6b6b78"/><rect x="4" y="5" width="8" height="10" fill="#bdb6ad"/><rect x="6" y="6" width="1" height="8" fill="#6b6b78"/><rect x="9" y="6" width="1" height="8" fill="#6b6b78"/></svg>Regali</button>
+    </div>
+    <div style="flex:1;display:grid;gap:12px">
+      <section class="w" id="w-wel">
+        <div class="tb p"><span>Benvenuto</span><div class="ctl"><button aria-label="Riduci">✕</button></div></div>
+        <div class="bd welcome">
+          <div class="conf" id="conf" aria-hidden="true"></div>
+          <p class="invito">Sei invitato al mio trentesimo comple :')</p>
+          <img class="hat" id="hat" width="361" height="693" alt="Rana blu in pixel art con cappellino da festa" src="data:image/png;base64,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">
+          <h1><span class="atema">a tema</span>CAPPELLI<br>STRANI</h1>
+          <div class="dotsrow">■ ■ ■ ■ ■</div>
+        </div>
+      </section>
+      <section class="w" id="w-sys" style="margin-left:-34px;margin-right:6px">
+        <div class="tb"><span>Stato del sistema</span><div class="ctl"><button aria-label="Riduci">✕</button></div></div>
+        <div class="bd">
+          <p class="term">&gt; TEMA : CAPPELLI STRANI<br>&gt; CONTROLLO CAPPELLO...<br>&gt; REGALI : OFF</p>
+          <div class="barwrap"><div class="bar sunk" style="flex:1"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>30/30</div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- esplora risorse -->
+  <section class="w" id="w-files" style="margin:16px 14px 0 4px">
+    <div class="tb"><span>TRENTESIMO: (CAPPELLI STRANI)</span><div class="ctl"><button aria-label="Riduci">✕</button></div></div>
+    <div class="mb"><span><u>F</u>ile</span><span><u>M</u>odifica</span><span><u>V</u>isualizza</span><span><u>?</u></span></div>
+    <div class="addr">Indirizzo <div class="sunk">C:\FESTA\CAPPELLI_STRANI\</div></div>
+    <div class="files sunk" id="files"></div>
+    <div class="status"><span>6 oggetti</span><span>TRENTESIMO OS</span></div>
+  </section>
+
+  <!-- info + nota -->
+  <div class="row" style="margin-top:-10px;padding-left:10px;padding-right:34px">
+    <section class="w" id="w-info" style="flex:1;margin-top:22px">
+      <div class="tb"><span>Info_festa.txt</span><div class="ctl"><button aria-label="Riduci">✕</button></div></div>
+      <div class="bd kv" id="kv"></div>
+    </section>
+  </div>
+  <p id="ph-note" style="margin:8px 6px 0;color:#fff;font-size:12px;text-shadow:1px 1px 0 #1d2a55">I dati sottolineati a tratteggio sono di esempio.</p>
+
+  <!-- calendario + playlist -->
+  <div class="row" style="margin-top:12px">
+    <section class="w cal" id="w-cal" style="flex:1.4">
+      <div class="tb"><span id="cal-t">Calendario</span><div class="ctl"><button aria-label="Riduci">✕</button></div></div>
+      <div class="bd" style="padding:8px"><p class="mt" id="cal-m"></p><table id="cal"></table></div>
+    </section>
+    <section class="w" id="w-pl" style="flex:1;margin-top:46px;margin-left:-14px">
+      <div class="tb p"><span>Scaletta.wpl</span><div class="ctl"><button aria-label="Riduci">✕</button></div></div>
+      <ol class="pl" id="pl"><li>01. Si beve</li><li>02. Si mangia</li><li>03. Foto ricordo</li><li>04. Si balla</li><li>05. Si gioca</li></ol>
+      <div class="pctl"><button class="bv" id="prev" aria-label="Precedente">⏮</button><button class="bv" id="next" aria-label="Successivo">⏭</button></div>
+    </section>
+  </div>
+
+  <!-- orologio -->
+  <section class="w" id="w-clock" style="margin:14px 8px 0 46px">
+    <div class="tb"><span>Conto_alla_rovescia.exe</span><div class="ctl"><button aria-label="Riduci">✕</button></div></div>
+    <div class="bd" style="padding:8px 10px 10px">
+      <div class="cdt" id="cd-t">CONTO ALLA ROVESCIA</div>
+      <div class="cd" id="cd" aria-live="off"><div><b id="cd-g">--</b><small>GIORNI</small></div><div><b id="cd-h">--</b><small>ORE</small></div><div><b id="cd-m">--</b><small>MINUTI</small></div><div><b id="cd-s">--</b><small>SECONDI</small></div></div>
+    </div>
+  </section>
+
+  <!-- mappa -->
+  <section class="w" id="w-map" style="margin:16px 20px 0 0">
+    <div class="tb"><span>Parcheggi.exe</span><div class="ctl"><button aria-label="Riduci">✕</button></div></div>
+    <div class="bd">
+      <div class="map sunk">
+        <svg viewBox="0 0 200 140" role="img" aria-label="Mappa schematica: la festa al centro e le zone di parcheggio numerate intorno">
+          <rect width="200" height="140" fill="#e8efe6"/>
+          <g fill="#cfd8cd"><rect x="6" y="6" width="56" height="38"/><rect x="80" y="6" width="42" height="38"/><rect x="140" y="6" width="54" height="38"/><rect x="6" y="62" width="56" height="24"/><rect x="140" y="62" width="54" height="24"/><rect x="80" y="104" width="42" height="30"/><rect x="140" y="104" width="54" height="30"/></g>
+          <rect x="6" y="104" width="56" height="30" fill="#a9d4b7"/>
+          <g fill="#bdb6ad"><rect x="0" y="50" width="200" height="6"/><rect x="0" y="92" width="200" height="6"/><rect x="68" y="0" width="6" height="140"/><rect x="128" y="0" width="6" height="140"/></g>
+          <g id="mp"></g>
+          <g class="party" transform="translate(92 66)"><rect width="18" height="16" fill="#e2557f"/><rect x="5" y="2" width="8" height="8" fill="#1d1d2b"/><rect x="2" y="10" width="14" height="3" fill="#1d1d2b"/></g>
+        </svg>
+        <div class="mapov">
+          <p>Dove andare e dove è più facile trovare parcheggio</p>
+          <div class="bot">
+            <a class="btn go" id="maplink" href="#w-map">Apri la mappa completa</a>
+            <small id="mapnote">Il bottone si attiva con il link di Google My Maps.</small>
+          </div>
+        </div>
+      </div>
+      <ul class="plist" id="plist"></ul>
+    </div>
+  </section>
+
+  <!-- caricamento + nota -->
+  <div class="row" style="margin-top:-8px;padding-left:4px">
+  <section class="w" id="w-load" style="flex:1.25;margin-top:30px">
+    <div class="tb"><span>Caricamento...</span><div class="ctl"><button aria-label="Riduci">✕</button></div></div>
+    <div class="bd dlg">
+      <svg class="heart" viewBox="0 0 9 8" aria-hidden="true"><path fill="#e98fae" d="M1 0h2v1h1v1h1V1h1V0h2v1h1v3H8v1H7v1H6v1H5v1H4V7H3V6H2V5H1V4H0V1h1z"/></svg>
+      <div><div style="font-size:12.5px">Preparo il cappello più strano...</div><div class="bar sunk" style="margin:6px 0"><i></i><i></i><i></i><i></i><i></i><i></i><i style="background:none"></i><i style="background:none"></i><i style="background:none"></i></div><div style="font-size:12px">Attendere prego.</div></div>
+    </div>
+  </section>
+    <section class="w" id="w-note" style="flex:1;margin-left:-8px">
+      <div class="tb"><span>Nota.txt</span><div class="ctl"><button aria-label="Riduci">✕</button></div></div>
+      <div class="note sunk" style="margin:6px">il cappello<br>è obbligatorio,<br>la normalità<br>no.<br><span style="color:var(--sel)">♥</span></div>
+    </section>
+  </div>
+
+  <!-- tema -->
+  <section class="w" id="w-tema" style="margin:16px 6px 0 14px">
+    <div class="tb p"><span>Tema.txt</span><div class="ctl"><button aria-label="Riduci">✕</button></div></div>
+    <div class="bd">
+      <p style="margin:0 0 6px"><b class="px" style="font-size:17px">Il tema: cappelli strani</b></p>
+      <p style="margin:0">Niente berretti normali: più è stravagante ed eccentrico, meglio è. Comprato, rubato o costruito, basta che lo hai in testa. Voglio foto memorabili.</p>
+      <div class="ideas"><span class="idea">Frutta finta</span><span class="idea">Piume enormi</span><span class="idea">Lucine</span><span class="idea">Origami</span><span class="idea">Peluche</span><span class="idea">Antenne</span><span class="idea">Torte di cartone</span></div>
+      <ul class="rules"><li><b>Obbligatorio:</b> un cappello in testa per tutta la sera, o quasi.</li><li><b>Dimenticato?</b> Te ne improvvisi uno sul posto.</li></ul>
+    </div>
+  </section>
+
+  <!-- conferma -->
+  <section class="w" id="w-rsvp" style="margin:18px 0 0 0">
+    <div class="tb"><span>Conferma.exe</span><div class="ctl"><button aria-label="Riduci">✕</button></div></div>
+    <div class="mb"><span><u>F</u>ile</span><span><u>M</u>odifica</span><span><u>?</u></span></div>
+    <div class="bd">
+      <p style="margin:0 0 10px"><b class="px" style="font-size:17px">Ci sei?</b> Fammi sapere se vieni e se hai allergie o intolleranze, così il cibo va bene per tutti.</p>
+      <form id="form" novalidate>
+        <div><label for="nome">Il tuo nome:</label><input type="text" id="nome" autocomplete="name"></div>
+        <fieldset><legend>Vieni alla festa?</legend><div class="opts">
+          <label><input type="radio" name="vieni" id="v-si" value="si">Sì, ci sono</label>
+          <label><input type="radio" name="vieni" id="v-forse" value="forse">Forse</label>
+          <label><input type="radio" name="vieni" id="v-no" value="no">Non riesco</label>
+        </div></fieldset>
+        <div><label for="persone">Quanti siete?</label><p style="margin:-2px 0 6px;font-size:13px">Puoi portare il tuo o la tua fidanzato/a.</p><div class="qty"><button class="btn" type="button" id="meno" aria-label="Una persona in meno">−</button><input type="number" id="persone" min="1" max="10" value="1" inputmode="numeric"><button class="btn" type="button" id="piu" aria-label="Una persona in più">+</button></div></div>
+        <fieldset><legend>Allergie o intolleranze</legend><div class="opts" id="chks"></div></fieldset>
+        <div><label for="altro">Altro da segnalare:</label><textarea id="altro" placeholder="Es. allergia alle nocciole, porto anche mia sorella"></textarea></div>
+        <p class="err" id="err" hidden></p>
+        <div><button class="btn go" type="submit" id="invia">Invia risposta</button></div>
+        <div class="done sunk" id="done" aria-live="polite">
+          <p id="done-msg"></p>
+          <div class="acts"><a class="btn go" id="wa" href="#w-rsvp">Invia su WhatsApp</a><button class="btn" type="button" id="copia">Copia</button></div>
+          <p id="copiato" style="font-size:12px;margin:6px 0 0"></p>
+        </div>
+      </form>
+    </div>
+    <div class="status"><span id="st">Pronto</span><span>1 modulo</span></div>
+  </section>
+
+  <section class="w owner" id="owner" style="margin:16px 10px 0 18px">
+    <div class="tb p"><span>Risposte_ricevute.log</span></div>
+    <div class="bd"><p class="counts" id="counts"></p><p style="font-size:12px;margin:0 0 6px;color:#555">Questa finestra la vedi solo tu.</p><div class="resp sunk" id="resp"></div></div>
+  </section>
+
+  <!-- niente regali -->
+  <section class="w" id="w-gift" style="margin:16px 40px 6px 10px">
+    <div class="tb p"><span>Promemoria</span><div class="ctl"><button aria-label="Riduci">✕</button></div></div>
+    <div class="bd dlg">
+      <svg class="heart" viewBox="0 0 9 9" aria-hidden="true"><rect x="1" y="3" width="7" height="6" fill="#f6d48e"/><rect x="0" y="2" width="9" height="2" fill="#e98fae"/><rect x="4" y="2" width="1" height="7" fill="#10307a"/><rect x="2" y="0" width="2" height="2" fill="#e98fae"/><rect x="5" y="0" width="2" height="2" fill="#e98fae"/></svg>
+      <div><b class="px" style="font-size:17px">Niente regali!</b><br>Davvero, non serve portare niente. Il regalo più bello è vedervi arrivare con un cappello ridicolo in testa.</div>
+      <button class="btn ok" type="button" id="ok" style="min-width:90px">OK</button>
+    </div>
+  </section>
+</main>
+
+<div class="task">
+  <button class="btn start" type="button" id="startb"><svg viewBox="0 0 8 8"><rect width="4" height="4" fill="#e2557f"/><rect x="4" width="4" height="4" fill="#2e8b57"/><rect y="4" width="4" height="4" fill="#3d68c4"/><rect x="4" y="4" width="4" height="4" fill="#f6d48e"/></svg>Start</button>
+  <div class="tasks" id="tasks"></div>
+  <div class="tray sunk" id="clk2">--:--</div>
+</div>
+<div class="ticker"><span>TRENTESIMO OS • FESTA DEI 30 • CAPPELLO OBBLIGATORIO • NIENTE REGALI • CI VEDIAMO ALLA FESTA ♥</span></div>
+</div>
+
+<script>
+{
+/* ======= DATI DELLA FESTA: modifica qui ======= */
+const FESTA = {
+  giorno: "2026-12-19",           // anno-mese-giorno
+  ora: "21:00",
+  luogo: "Garage di Casa Inchingolo",
+  indirizzo: "Via Beniamino Franklin 8, Andria",
+  mappaUrl: "",                   // link di Google My Maps
+  whatsapp: "",                   // numero con prefisso, es. 393401234567 (vuoto = si sceglie la chat)
+  esempio: [] // dati ancora di esempio; [] quando sono tutti veri
+};
+const PARCHEGGI = [
+  {n:1, x:22,  y:112, nome:"Parcheggio grande", nota:"Gratuito la sera, 4 minuti a piedi"},
+  {n:2, x:155, y:66,  nome:"Strisce blu in via laterale", nota:"Gratis dopo le 20, di solito libere"},
+  {n:3, x:88,  y:16,  nome:"Piazza vicina", nota:"Si riempie presto, meglio arrivare prima"}
+];
+const ALLERGIE = ["Glutine","Lattosio","Frutta a guscio","Arachidi","Uova","Pesce","Crostacei","Soia","Vegetariano","Vegano"];
+/* ============================================== */
+
+const $ = id => document.getElementById(id);
+/* coriandoli pixel nel Benvenuto */
+{
+  const C = ["#e2557f","#f6c445","#3da2ea","#643cff","#d63fe8","#2e8b57"];
+  let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  $("conf").innerHTML = Array.from({length: 34}, (_, i) => {
+    const s = rnd() < .3 ? 6 : 4, c = C[i % C.length];
+    const shape = rnd() < .25 ? `${s}px 0 0 ${c},0 ${s}px 0 ${c}` : rnd() < .2 ? `${s}px 0 0 ${c}` : "none";
+    return `<i style="left:${(rnd()*94+2).toFixed(1)}%;top:${(rnd()*92+2).toFixed(1)}%;--s:${s}px;--c:${c};--x:${shape};--d:${(2.4+rnd()*2.4).toFixed(1)}s;--w:-${(rnd()*4).toFixed(1)}s"></i>`;
+  }).join("");
+}
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ph = (v, k) => FESTA.esempio.includes(k) ? `<span class="ph">${esc(v)}</span>` : esc(v);
+const MESI = ["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
+const GG = ["domenica","lunedì","martedì","mercoledì","giovedì","venerdì","sabato"];
+const [Y, M, D] = FESTA.giorno.split("-").map(Number);
+const dt = new Date(Y, M-1, D);
+const dataTxt = `${GG[dt.getDay()][0].toUpperCase()+GG[dt.getDay()].slice(1)} ${D} ${MESI[M-1]}`;
+
+
+/* esplora risorse */
+const ICON = {
+  txt:`<rect x="3" y="1" width="9" height="14" fill="#fff" stroke="#1d1d2b"/><rect x="5" y="4" width="5" height="1" fill="#6b6b78"/><rect x="5" y="6" width="5" height="1" fill="#6b6b78"/><rect x="5" y="8" width="4" height="1" fill="#6b6b78"/><rect x="8" y="11" width="2" height="2" fill="#e2557f"/>`,
+  map:`<rect x="1" y="2" width="14" height="12" fill="#a9d4b7" stroke="#1d1d2b"/><rect x="1" y="7" width="14" height="2" fill="#efe9e1"/><rect x="7" y="2" width="2" height="12" fill="#efe9e1"/><rect x="10" y="3" width="3" height="3" fill="#10307a"/><rect x="3" y="10" width="3" height="3" fill="#e2557f"/>`,
+  hat:`<rect x="5" y="2" width="6" height="8" fill="#10307a"/><rect x="5" y="7" width="6" height="2" fill="#e98fae"/><rect x="2" y="10" width="12" height="2" fill="#1d1d2b"/><rect x="11" y="3" width="2" height="4" fill="#f6c445"/>`,
+  exe:`<rect x="1" y="2" width="14" height="12" fill="#efe9e1" stroke="#1d1d2b"/><rect x="1" y="2" width="14" height="3" fill="#10307a"/><rect x="3" y="7" width="7" height="2" fill="#fff" stroke="#6b6b78"/><rect x="3" y="10" width="4" height="2" fill="#e98fae"/>`,
+  doc:`<rect x="3" y="1" width="9" height="14" fill="#fff" stroke="#1d1d2b"/><rect x="5" y="4" width="2" height="2" fill="#f6c445"/><rect x="8" y="4" width="2" height="2" fill="#e98fae"/><rect x="5" y="8" width="5" height="1" fill="#6b6b78"/><rect x="5" y="10" width="5" height="1" fill="#6b6b78"/>`,
+  gift:`<rect x="2" y="6" width="12" height="8" fill="#f6d48e" stroke="#1d1d2b"/><rect x="1" y="4" width="14" height="3" fill="#e98fae"/><rect x="7" y="4" width="2" height="10" fill="#10307a"/><rect x="1" y="1" width="1" height="1" fill="#e2557f"/><rect x="0" y="0" width="16" height="16" fill="none"/><path d="M1 15L15 1" stroke="#b0103a" stroke-width="1.5"/>`
+};
+const FILES = [
+  {i:"txt", n:"01. QUANDO", d:dataTxt, x:".TXT", go:"w-info"},
+  {i:"map", n:"02. DOVE", d:"parcheggi", x:".MAP", go:"w-map"},
+  {i:"hat", n:"03. TEMA", d:"cappelli strani", x:".HAT", go:"w-tema"},
+  {i:"exe", n:"04. CONFERMA", d:"rispondi qui", x:".EXE", go:"w-rsvp"},
+  {i:"doc", n:"05. ALLERGIE", d:"dimmelo", x:".DOC", go:"w-rsvp"},
+  {i:"gift", n:"06. REGALI", d:"NO, GRAZIE", x:".ZERO", go:"w-gift", hot:true}
+];
+$("files").innerHTML = FILES.map(f => `<button class="file" type="button" data-go="${f.go}"><svg viewBox="0 0 16 16" aria-hidden="true">${ICON[f.i]}</svg><b>${esc(f.n)}</b>${f.hot ? `<em>${esc(f.d)}</em>` : `<small>${esc(f.d)}</small>`}<small>${f.x}</small></button>`).join("");
+
+/* info */
+$("kv").innerHTML = [["Giorno", ph(dataTxt,"giorno")], ["Ora", ph("dalle " + FESTA.ora,"ora")], ["Posto", ph(FESTA.luogo,"luogo")], ["Indirizzo", ph(FESTA.indirizzo,"indirizzo")]]
+  .map(([k,v]) => `<div><b>${k}</b><span>${v}</span></div>`).join("");
+if (!FESTA.esempio.length) $("ph-note").hidden = true;
+
+/* calendario */
+const mName = MESI[M-1][0].toUpperCase() + MESI[M-1].slice(1);
+$("cal-t").textContent = `Calendario - ${mName} ${Y}`;
+$("cal-m").textContent = `${mName} ${Y}`;
+const first = (new Date(Y, M-1, 1).getDay() + 6) % 7, days = new Date(Y, M, 0).getDate();
+let cells = Array(first).fill("").concat([...Array(days)].map((_,i) => i+1));
+while (cells.length % 7) cells.push("");
+let rows = "";
+for (let i = 0; i < cells.length; i += 7) rows += "<tr>" + cells.slice(i,i+7).map(c => `<td${c===D?' class="on" aria-label="giorno della festa"':''}>${c}</td>`).join("") + "</tr>";
+$("cal").innerHTML = `<thead><tr>${["L","M","M","G","V","S","D"].map(x=>`<th>${x}</th>`).join("")}</tr></thead><tbody>${rows}</tbody>`;
+
+/* orologio */
+const pad = n => String(n).padStart(2,"0");
+/* conto alla rovescia (ora italiana, inverno = +01:00) */
+const target = new Date(`${FESTA.giorno}T${FESTA.ora}:00+01:00`).getTime();
+let cdTimer;
+const cdTick = () => {
+  let left = Math.max(0, Math.floor((target - Date.now()) / 1000));
+  if (!left) { $("cd-t").textContent = "LA FESTA È INIZIATA! ♥"; ["g","h","m","s"].forEach(k => $("cd-"+k).textContent = "00"); clearInterval(cdTimer); return; }
+  const g = Math.floor(left/86400); left %= 86400;
+  $("cd-g").textContent = pad(g); $("cd-h").textContent = pad(Math.floor(left/3600));
+  $("cd-m").textContent = pad(Math.floor(left%3600/60)); $("cd-s").textContent = pad(left%60);
+};
+cdTick(); cdTimer = setInterval(cdTick, 1000);
+$("clk").textContent = FESTA.ora; $("clk2").textContent = FESTA.ora;
+
+/* mappa */
+$("mp").innerHTML = PARCHEGGI.map(p => `<g transform="translate(${p.x} ${p.y})"><rect width="20" height="14" fill="#10307a"/><text x="10" y="11" text-anchor="middle" font-family="Pixelify Sans,monospace" font-size="10" fill="#fff">P${p.n}</text></g>`).join("");
+const DOT = c => `<svg viewBox="0 0 8 8" aria-hidden="true"><path fill="#1d1d2b" d="M2 0h4v1h1v1h1v4H7v1H6v1H2V7H1V6H0V2h1V1h1z"/><path fill="${c}" d="M2 1h4v1h1v4H6v1H2V6H1V2h1z"/><rect x="2" y="2" width="2" height="1" fill="#fff" opacity=".7"/></svg>`;
+$("plist").innerHTML = [["#e0352b","Non lo trovi"],["#f6c445","Provaci"],["#2fb34a","Ci sono buone possibilità"]]
+  .map(([c,t]) => `<li>${DOT(c)}<span>${t}</span></li>`).join("");
+const ml = $("maplink");
+if (/^https:\/\//.test(FESTA.mappaUrl)) { ml.href = FESTA.mappaUrl; ml.target = "_blank"; ml.rel = "noopener"; $("mapnote").hidden = true; }
+else ml.setAttribute("aria-disabled", "true");
+
+/* playlist */
+const pls = [...document.querySelectorAll("#pl li")]; let pi = 0;
+const setPl = i => { pi = (i + pls.length) % pls.length; pls.forEach((l,k) => l.classList.toggle("on", k===pi)); };
+setPl(0);
+$("prev").addEventListener("click", () => setPl(pi-1));
+$("next").addEventListener("click", () => setPl(pi+1));
+
+/* finestre: porta in primo piano, trascina, riduci */
+let z = 10;
+const front = w => { w.style.zIndex = ++z; };
+const goTo = id => { const w = $(id); if (!w) return; restore(w); w.scrollIntoView({behavior:"smooth", block:"start"}); w.classList.remove("flash"); void w.offsetWidth; w.classList.add("flash"); front(w); };
+document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => goTo(b.dataset.go)));
+document.querySelectorAll(".w").forEach(w => {
+  w.addEventListener("pointerdown", () => front(w));
+  const tb = w.querySelector(".tb"); if (!tb) return;
+  let sx, sy, ox = 0, oy = 0, on = false;
+  tb.addEventListener("pointerdown", e => { if (e.target.closest("button")) return; on = true; sx = e.clientX - ox; sy = e.clientY - oy; tb.setPointerCapture(e.pointerId); tb.style.cursor = "grabbing"; });
+  tb.addEventListener("pointermove", e => { if (!on) return; ox = e.clientX - sx; oy = e.clientY - sy; w.style.translate = `${ox}px ${oy}px`; });
+  const end = () => { on = false; tb.style.cursor = ""; };
+  tb.addEventListener("pointerup", end); tb.addEventListener("pointercancel", end);
+  const x = w.querySelector(".ctl button");
+  if (x) x.addEventListener("click", () => minimize(w));
+});
+const tasks = $("tasks");
+const title = w => w.querySelector(".tb span").textContent.replace(/^📁\s*/,"");
+function minimize(w){
+  w.classList.add("min");
+  const b = document.createElement("button");
+  b.className = "btn"; b.type = "button"; b.dataset.for = w.id; b.textContent = title(w).slice(0,16);
+  b.addEventListener("click", () => goTo(w.id));
+  tasks.appendChild(b);
+}
+function restore(w){
+  w.classList.remove("min");
+  const b = tasks.querySelector(`[data-for="${w.id}"]`); if (b) b.remove();
+}
+$("startb").addEventListener("click", () => { document.querySelectorAll(".w.min").forEach(restore); window.scrollTo({top:0, behavior:"smooth"}); });
+$("ok").addEventListener("click", () => { const w = $("w-gift"); w.classList.remove("flash"); void w.offsetWidth; w.classList.add("flash"); });
+
+/* modulo */
+$("chks").innerHTML = ALLERGIE.map((a,i) => `<label><input type="checkbox" value="${esc(a)}" id="a${i}">${esc(a)}</label>`).join("");
+const pers = $("persone");
+const setP = v => pers.value = Math.max(1, Math.min(10, v));
+$("meno").addEventListener("click", () => setP((+pers.value||1) - 1));
+$("piu").addEventListener("click", () => setP((+pers.value||1) + 1));
+
+const VAL = {si:"Sì, ci sono", forse:"Forse", no:"Non riesco"};
+const read = () => ({
+  nome: $("nome").value.trim().slice(0,80),
+  vieni: (document.querySelector('input[name=vieni]:checked')||{}).value || "",
+  persone: Math.max(1, Math.min(10, parseInt(pers.value,10) || 1)),
+  allergie: [...document.querySelectorAll("#chks input:checked")].map(c => c.value),
+  altro: $("altro").value.trim().slice(0,500)
+});
+const msgOf = r => {
+  let m = `Ciao! Sono ${r.nome}. Festa Cappelli Strani: ${VAL[r.vieni].toLowerCase()}`;
+  if (r.vieni !== "no") m += ` (${r.persone} ${r.persone>1?"persone":"persona"})`;
+  m += ".";
+  if (r.allergie.length) m += ` Allergie/intolleranze: ${r.allergie.join(", ")}.`;
+  if (r.altro) m += ` Note: ${r.altro}`;
+  return m;
+};
+
+let db = null, me = null, last = "";
+const showDone = (r, saved) => {
+  last = msgOf(r);
+  $("done-msg").textContent = saved
+    ? "Risposta salvata, grazie! Puoi modificarla e reinviarla quando vuoi."
+    : "Quasi fatto: manda questo messaggio a chi organizza, con WhatsApp o copiandolo.";
+  $("wa").href = "https://wa.me/" + (FESTA.whatsapp ? FESTA.whatsapp.replace(/\D/g,"") : "") + "?text=" + encodeURIComponent(last);
+  $("wa").target = "_blank"; $("wa").rel = "noopener";
+  $("done").classList.add("on");
+  $("st").textContent = saved ? "Risposta salvata" : "Messaggio pronto";
+};
+
+$("form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const r = read(), err = $("err");
+  err.hidden = true;
+  if (!r.nome || !r.vieni) { err.textContent = !r.nome ? "Errore: scrivi il tuo nome." : "Errore: dimmi se vieni."; err.hidden = false; return; }
+  let saved = false;
+  if (db && me) {
+    $("invia").disabled = true; $("st").textContent = "Invio in corso...";
+    try { await db.doc("rsvp/" + me).set({...r, quando: Date.now()}); saved = true; } catch (x) { saved = false; }
+    $("invia").disabled = false;
+  }
+  showDone(r, saved);
+});
+
+$("copia").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(last); $("copiato").textContent = "Messaggio copiato."; }
+  catch (x) { $("copiato").textContent = "Copia non riuscita: seleziona il testo qui sopra."; $("done-msg").textContent = last; }
+});
+
+const fill = d => {
+  if (!d) return;
+  $("nome").value = d.nome || "";
+  const v = document.getElementById("v-" + d.vieni); if (v) v.checked = true;
+  setP(d.persone || 1);
+  $("altro").value = d.altro || "";
+  document.querySelectorAll("#chks input").forEach(c => c.checked = (d.allergie||[]).includes(c.value));
+};
+const dataOf = d => typeof d?.data === "function" ? d.data() : (d?.data ?? d);
+
+const renderOwner = list => {
+  const n = k => list.filter(x => x.vieni === k);
+  const tot = n("si").reduce((s,x) => s + (x.persone||1), 0);
+  $("counts").textContent = `> SÌ: ${n("si").length} (${tot} pers.)  FORSE: ${n("forse").length}  NO: ${n("no").length}`;
+  $("resp").innerHTML = list.length ? list.map(x => {
+    const extra = [...(x.allergie||[]), x.altro||""].filter(Boolean).join(", ");
+    return `<div><b>${esc(x.nome||"")}</b> · ${esc(VAL[x.vieni]||"")}${x.vieni!=="no" ? " · " + esc(x.persone||1) + " pers." : ""}${extra ? "<br>" + esc(extra) : ""}</div>`;
+  }).join("") : `<div>Ancora nessuna risposta.</div>`;
+};
+
+(async () => {
+  try {
+    const [d, u] = await Promise.all([claude.use("db"), claude.use("user")]);
+    if (!d || !u) return;
+    db = d;
+    me = await u.id();
+    try { const s = await db.doc("rsvp/" + me).get(); const v = s && (s.exists === false ? null : dataOf(s)); if (v && v.nome) fill(v); } catch (x) {}
+    if ((await u.isOwner()) ?? false) {
+      $("owner").classList.add("on");
+      renderOwner([]);
+      db.collection("rsvp").onSnapshot(snap => {
+        const docs = snap?.docs || snap || [];
+        renderOwner([...docs].map(dataOf).filter(Boolean).sort((a,b) => (b.quando||0) - (a.quando||0)));
+      }, () => {});
+    }
+  } catch (x) {}
+})();
+}
+</script>
+</body>
+</html>
